@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holly's Greeting Widget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink: #f0136e;
+      --pink-soft: #fce8f1;
+      --text: #1a1a1a;
+      --text-muted: #888;
+      --text-subtle: #bbb;
+      --bg: #ffffff;
+      --serif: 'DM Serif Display', Georgia, serif;
+      --sans: 'DM Sans', system-ui, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: var(--sans);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .widget {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--pink);
+      opacity: 0;
+      transform: translateY(6px);
+      animation: fadeUp 0.5s ease forwards 0.1s;
+      margin-bottom: 0.6rem;
+    }
+
+    .greeting {
+      font-family: var(--serif);
+      font-size: clamp(32px, 6vw, 52px);
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.15;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: fadeUp 0.6s ease forwards 0.25s;
+      margin-bottom: 0.5rem;
+    }
+
+    .greeting em {
+      font-style: italic;
+      color: var(--pink);
+    }
+
+    .subtext {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.6;
+      opacity: 0;
+      transform: translateY(6px);
+      animation: fadeUp 0.6s ease forwards 0.45s;
+      margin-bottom: 1.75rem;
+      min-height: 1.5em;
+    }
+
+    .divider {
+      width: 36px;
+      height: 2px;
+      background: var(--pink);
+      border-radius: 2px;
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards 0.6s;
+      margin-bottom: 1.25rem;
+    }
+
+    .meta {
+      display: flex;
+      align-items: baseline;
+      gap: 1.25rem;
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards 0.7s;
+      flex-wrap: wrap;
+    }
+
+    .meta-date {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .meta-time {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+
+    .meta-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--pink);
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .refresh-hint {
+      margin-top: 2rem;
+      font-size: 11px;
+      color: var(--text-subtle);
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards 1s;
+      cursor: pointer;
+      display: inline-block;
+      transition: color 0.2s;
+    }
+    .refresh-hint:hover { color: var(--pink); }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="eyebrow" id="eyebrow">loading...</div>
+    <div class="greeting" id="greeting"></div>
+    <div class="subtext" id="subtext"></div>
+    <div class="divider"></div>
+    <div class="meta">
+      <span class="meta-date" id="date"></span>
+      <span class="meta-sep"></span>
+      <span class="meta-time" id="time"></span>
+    </div>
+    <span class="refresh-hint" onclick="refresh()">new message ↻</span>
+  </div>
+
+  <script>
+    const greetings = {
+      morning: [
+        { main: "good morning, <em>holly.</em>", sub: "the day is still soft. start gently." },
+        { main: "rise and shine, <em>holly.</em>", sub: "coffee first. everything else second." },
+        { main: "good morning, <em>holly.</em>", sub: "you don't have to do it all today. just the next thing." },
+        { main: "hello, <em>holly.</em>", sub: "a whole new day, entirely yours to shape." },
+        { main: "good morning, <em>holly.</em>", sub: "before anything else — how's your body feeling?" },
+        { main: "hey you, <em>holly.</em>", sub: "morning light is doing its thing. let it land on you first." },
+        { main: "good morning, <em>holly.</em>", sub: "slow start is still a start." },
+        { main: "morning, <em>holly.</em>", sub: "the world waited for you. it can wait a little longer." },
+        { main: "good morning, <em>holly.</em>", sub: "one thing at a time. you know how to do this." },
+        { main: "oh good, you're awake, <em>holly.</em>", sub: "the day got better the moment you showed up." },
+      ],
+      afternoon: [
+        { main: "good afternoon, <em>holly.</em>", sub: "you've made it to the middle. how's the energy?" },
+        { main: "hey holly, <em>still going.</em>", sub: "take a breath. you're doing more than you think." },
+        { main: "good afternoon, <em>holly.</em>", sub: "this is a good time for a glass of water, just saying." },
+        { main: "afternoon, <em>holly.</em>", sub: "whatever you've done so far counts. all of it." },
+        { main: "good afternoon, <em>holly.</em>", sub: "the post-lunch slump is a cultural experience. honor it." },
+        { main: "hey, <em>holly.</em>", sub: "you're in the messy middle of the day. keep going." },
+        { main: "good afternoon, <em>holly.</em>", sub: "what's the one thing that would make today feel complete?" },
+        { main: "still here, <em>holly.</em>", sub: "that's not nothing. that's actually everything." },
+        { main: "good afternoon, <em>holly.</em>", sub: "a brief pause is not a failure. it's a strategy." },
+        { main: "halfway there, <em>holly.</em>", sub: "the afternoon belongs to people who rest when they need to." },
+      ],
+      evening: [
+        { main: "good evening, <em>holly.</em>", sub: "the hardest part of the day is likely behind you." },
+        { main: "hey holly, <em>you made it.</em>", sub: "this is the wind-down hour. let it actually wind down." },
+        { main: "good evening, <em>holly.</em>", sub: "what do you need right now? start there." },
+        { main: "evening, <em>holly.</em>", sub: "today had a lot in it. you carried it well." },
+        { main: "good evening, <em>holly.</em>", sub: "permission granted to stop doing things." },
+        { main: "hey you, <em>holly.</em>", sub: "the evening is yours. protect it." },
+        { main: "good evening, <em>holly.</em>", sub: "whatever didn't get done today — tomorrow is a real option." },
+        { main: "almost through it, <em>holly.</em>", sub: "the day did its best. so did you." },
+        { main: "good evening, <em>holly.</em>", sub: "rest is productive. you're allowed to believe that." },
+        { main: "the day is winding down, <em>holly.</em>", sub: "you don't have to earn your rest tonight." },
+      ],
+      night: [
+        { main: "it's getting late, <em>holly.</em>", sub: "the most radical thing you can do right now is sleep." },
+        { main: "hey holly, <em>still up?</em>", sub: "whatever's keeping you — it'll still be there tomorrow. promise." },
+        { main: "good night soon, <em>holly.</em>", sub: "your nervous system would love some quiet." },
+        { main: "it's late, <em>holly.</em>", sub: "the to-do list is not going anywhere. you can put it down." },
+        { main: "hey, <em>holly.</em>", sub: "night owl hours are valid. just be kind to tomorrow-you." },
+        { main: "still going, <em>holly?</em>", sub: "there's something brave about knowing when to stop." },
+        { main: "late night, <em>holly.</em>", sub: "whatever you're holding — you can set it down now." },
+        { main: "hey holly, <em>gently now.</em>", sub: "the world can wait. your rest cannot." },
+      ],
+      sunday: [
+        { main: "it's sunday, <em>holly.</em>", sub: "reset mode. let's set the week up right." },
+        { main: "sunday, <em>holly.</em>", sub: "one good reset now means five easier days ahead." },
+        { main: "good sunday, <em>holly.</em>", sub: "this is your planning hour. make it count." },
+      ]
+    };
+
+    const days = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+    const months = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+
+    let lastIndex = -1;
+
+    function getTimeSlot(h, dayName) {
+      if (dayName === 'sunday' && h >= 17) return 'sunday';
+      if (h >= 5 && h < 12) return 'morning';
+      if (h >= 12 && h < 17) return 'afternoon';
+      if (h >= 17 && h < 21) return 'evening';
+      return 'night';
+    }
+
+    function getEyebrow(slot) {
+      const map = {
+        morning: 'morning check-in',
+        afternoon: 'afternoon check-in',
+        evening: 'evening check-in',
+        night: 'late night',
+        sunday: 'sunday reset'
+      };
+      return map[slot];
+    }
+
+    function pickGreeting(pool) {
+      let idx;
+      do { idx = Math.floor(Math.random() * pool.length); } while (pool.length > 1 && idx === lastIndex);
+      lastIndex = idx;
+      return pool[idx];
+    }
+
+    function formatTime(d) {
+      let h = d.getHours(), m = d.getMinutes();
+      const ampm = h >= 12 ? 'pm' : 'am';
+      h = h % 12 || 12;
+      return `${h}:${String(m).padStart(2,'0')} ${ampm}`;
+    }
+
+    function formatDate(d) {
+      return `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
+    }
+
+    function render() {
+      const now = new Date();
+      const h = now.getHours();
+      const dayName = days[now.getDay()];
+      const slot = getTimeSlot(h, dayName);
+      const pool = greetings[slot];
+      const g = pickGreeting(pool);
+
+      document.getElementById('eyebrow').textContent = getEyebrow(slot);
+      document.getElementById('greeting').innerHTML = g.main;
+      document.getElementById('subtext').textContent = g.sub;
+      document.getElementById('date').textContent = formatDate(now);
+      document.getElementById('time').textContent = formatTime(now);
+    }
+
+    function refresh() {
+      render();
+    }
+
+    function tickTime() {
+      const now = new Date();
+      document.getElementById('time').textContent = formatTime(now);
+    }
+
+    render();
+    setInterval(tickTime, 30000);
+  </script>
+</body>
+</html>
